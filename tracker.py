@@ -11,6 +11,8 @@ from urllib.parse import quote_plus
 
 import requests
 from bs4 import BeautifulSoup
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 
 class TrackerError(RuntimeError):
@@ -24,10 +26,14 @@ class ParliamentTracker:
     HANSARD = "https://hansard.parliament.uk"
 
     def __init__(self):
-        self.timeout = int(os.getenv("HTTP_TIMEOUT", "18"))
-        self.max_items = min(int(os.getenv("MAX_RESULTS_PER_SOURCE", "12")), 30)
+        self.timeout = int(os.getenv("HTTP_TIMEOUT", "55"))
+        self.max_items = min(int(os.getenv("MAX_RESULTS_PER_SOURCE", "8")), 20)
         self.session = requests.Session()
         self.session.headers.update({"User-Agent": "UKPolicyTracker/1.0 (+public parliamentary research)"})
+        retry = Retry(total=2, connect=2, read=2, backoff_factor=0.8,
+                      status_forcelist=(429, 500, 502, 503, 504),
+                      allowed_methods=frozenset(("GET",)))
+        self.session.mount("https://", HTTPAdapter(max_retries=retry, pool_connections=12, pool_maxsize=12))
         self._contact_cache: dict[int, tuple[float, list]] = {}
 
     def _get(self, base, path, params=None):
@@ -35,8 +41,11 @@ class ParliamentTracker:
             response = self.session.get(base + path, params=params, timeout=self.timeout)
             response.raise_for_status()
             return response.json()
-        except (requests.RequestException, ValueError) as exc:
-            raise TrackerError(f"Parliament source unavailable: {base}") from exc
+        except requests.RequestException as exc:
+            detail = str(exc).replace(base, "upstream")[:180]
+            raise TrackerError(f"Parliament source unavailable ({detail})") from exc
+        except ValueError as exc:
+            raise TrackerError("Parliament source returned an invalid response") from exc
 
     @staticmethod
     def _items(payload):
@@ -66,11 +75,12 @@ class ParliamentTracker:
         output = []
         for raw in rows:
             bill_id = raw.get("billId") or raw.get("id")
-            detail = self._get(self.BILLS, f"/api/v1/Bills/{bill_id}") if bill_id else raw
-            stages = self._items(self._get(self.BILLS, f"/api/v1/Bills/{bill_id}/Stages", {"Take": 50})) if bill_id else []
-            stages.sort(key=lambda x: x.get("sortOrder", 0))
-            latest = stages[-1] if stages else {}
-            sponsor = detail.get("sponsors") or raw.get("sponsors") or []
+            # The search response already contains the current stage. Avoiding one
+            # detail request and one stage request per result keeps Render within
+            # its request timeout when Parliament's APIs are busy.
+            detail = raw
+            latest = raw.get("currentStage") or {}
+            sponsor = raw.get("sponsors") or []
             output.append({
                 "id": bill_id,
                 "title": detail.get("longTitle") or raw.get("longTitle") or raw.get("shortTitle") or raw.get("name"),

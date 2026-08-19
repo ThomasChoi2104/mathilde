@@ -31,4 +31,4 @@ Open http://localhost:10000. JSON is available at `/api/search?topic=housing` an
 
 ## Configuration
 
-`MAX_RESULTS_PER_SOURCE` (default 12) controls results per source; `HTTP_TIMEOUT` (default 18 seconds) controls upstream timeouts.
+`MAX_RESULTS_PER_SOURCE` (default 8) controls results per source; `HTTP_TIMEOUT` (default 55 seconds) controls upstream timeouts. Parliament's public APIs can be slow, especially on Render's free tier.
