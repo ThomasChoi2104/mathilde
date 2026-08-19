@@ -24,7 +24,7 @@ Open http://localhost:10000. JSON is available at `/api/search?topic=housing` an
 ## Data and accuracy
 
 - Bills, Members, contacts, written questions and statements come from official UK Parliament public APIs and require no key.
-- Hansard currently lacks a documented stable JSON keyword-search endpoint, so the app conservatively parses its public search page. If Parliament changes its HTML, that section may temporarily return no results without breaking the other sources.
+- Hansard spoken contributions come from Parliament's official Hansard JSON API, including the speaker, full contribution preview, debate, chamber and sitting date.
 - The official Members API does not provide verified LinkedIn URLs. The app deliberately supplies a LinkedIn people-search link instead of guessing an account.
 - Keyword matches are not an exhaustive legal or policy assessment. Every record links to its official source for verification.
 - Public contact data should be used responsibly. Add rate limiting and a privacy notice before high-traffic public launch.
