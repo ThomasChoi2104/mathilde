@@ -1,6 +1,6 @@
 # UK Policy Tracker
 
-A deployable Flask web service that opens with the latest parliamentary activity and also searches official UK Parliament records for a policy topic. It shows recently updated bills, latest statements and Hansard speeches, clickable current-topic suggestions, matching bills and stages, written questions and answers, named parliamentarians, public parliamentary contact details, and clearly labelled LinkedIn search links.
+A deployable Flask web service that searches official UK Parliament records for a policy topic and can load the latest parliamentary activity on demand. A button beside the search bar reveals recently updated bills, latest statements, related Hansard speeches and clickable current-topic suggestions.
 
 ## Deploy on Render
 
