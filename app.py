@@ -28,5 +28,13 @@ def search():
         return jsonify({"error": str(exc)}), 502
 
 
+@app.get("/api/latest")
+def latest():
+    try:
+        return jsonify(tracker.latest())
+    except TrackerError as exc:
+        return jsonify({"error": str(exc)}), 502
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.getenv("PORT", "10000")), debug=os.getenv("FLASK_DEBUG") == "1")

@@ -1,9 +1,34 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UK Policy Tracker</title><link rel="stylesheet" href="/static/style.css"></head>
-<body><main><header><span class="eyebrow">PUBLIC PARLIAMENTARY INTELLIGENCE</span><h1>Track a UK policy topic</h1><p>Search bills, their latest stages, written questions, ministerial statements, Hansard, and the people involved.</p></header>
-<form id="search"><input id="topic" name="topic" placeholder="Search a topic, e.g. social housing" minlength="2" maxlength="120" required><button type="submit">Search Parliament</button><button id="showLatest" class="secondary" type="button">Latest activity</button></form>
-<section id="latest" hidden><div class="latest-head"><div><span class="eyebrow">LATEST ACTIVITY</span><h2>What Parliament is discussing</h2></div><button id="refreshLatest" type="button">Refresh</button></div><div id="latestStatus"></div><div id="topicChips"></div><div id="latestGrid"></div></section>
-<div id="status" role="status"></div><section id="summary" hidden></section><nav id="tabs" hidden></nav><section id="results"></section>
-</main><footer>Official source links are included for verification. LinkedIn results are searches, never guessed profiles.</footer>
-<script src="/static/app.js"></script></body></html>
+# UK Policy Tracker
+
+A deployable Flask web service that searches official UK Parliament records for a policy topic and can load the latest parliamentary activity on demand. A button beside the search bar reveals recently updated bills, latest statements, related Hansard speeches and clickable current-topic suggestions.
+
+## Deploy on Render
+
+1. Put this folder in a GitHub repository (uploading the ZIP contents is fine).
+2. In Render choose **New → Blueprint**, connect the repository, and approve `render.yaml`.
+3. Once deployed, open the Render URL. To embed it on an existing site, link to it or use an iframe: `<iframe src="https://YOUR-SERVICE.onrender.com" width="100%" height="900"></iframe>`.
+
+Render deploys repositories rather than accepting a block pasted into the Web Service form. If creating a Web Service manually, use build command `pip install -r requirements.txt` and start command `gunicorn app:app --workers 2 --threads 4 --timeout 90`.
+
+## Run locally
+
+```bash
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+Open http://localhost:10000. Latest-activity JSON is available at `/api/latest`, topic search at `/api/search?topic=housing`, and health status at `/health`.
+
+## Data and accuracy
+
+- Bills, Members, contacts, written questions and statements come from official UK Parliament public APIs and require no key.
+- Hansard spoken contributions come from Parliament's official Hansard JSON API, including the speaker, full contribution preview, debate, chamber and sitting date.
+- The official Members API does not provide verified LinkedIn URLs. The app deliberately supplies a LinkedIn people-search link instead of guessing an account.
+- Keyword matches are not an exhaustive legal or policy assessment. Every record links to its official source for verification.
+- Public contact data should be used responsibly. Add rate limiting and a privacy notice before high-traffic public launch.
+
+## Configuration
+
+`MAX_RESULTS_PER_SOURCE` (default 8) controls results per source; `HTTP_TIMEOUT` (default 55 seconds) controls upstream timeouts. Parliament's public APIs can be slow, especially on Render's free tier.
